@@ -1,0 +1,1306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PyJudge — Python Competitive Programming</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<style>
+  :root {
+    --bg-void: #080b12;
+    --bg-deep: #0d1117;
+    --bg-surface: #161b27;
+    --bg-raised: #1e2533;
+    --bg-hover: #252d3d;
+    --border: #2a3347;
+    --border-bright: #3d4f6e;
+    --accent: #4f9cf9;
+    --accent-glow: rgba(79,156,249,0.18);
+    --accent-dim: #2a5fa8;
+    --green: #39d98a;
+    --green-glow: rgba(57,217,138,0.15);
+    --yellow: #f7c948;
+    --red: #ff5f72;
+    --red-glow: rgba(255,95,114,0.15);
+    --purple: #a78bfa;
+    --text-primary: #e8edf5;
+    --text-secondary: #8892a4;
+    --text-muted: #4f5b72;
+    --font-mono: "JetBrains Mono", monospace;
+    --font-display: "Syne", sans-serif;
+    --radius: 10px;
+    --radius-sm: 6px;
+    --transition: 0.18s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg-void);
+    color: var(--text-primary);
+    font-family: var(--font-display);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Ambient bg effect */
+  body::before {
+    content: "";
+    position: fixed;
+    top: -20%;
+    left: -10%;
+    width: 600px;
+    height: 600px;
+    background: radial-gradient(circle, rgba(79,156,249,0.06) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+  body::after {
+    content: "";
+    position: fixed;
+    bottom: -20%;
+    right: -10%;
+    width: 500px;
+    height: 500px;
+    background: radial-gradient(circle, rgba(167,139,250,0.05) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* NAVBAR */
+  nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(8,11,18,0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .nav-logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 1.15rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--text-primary);
+    text-decoration: none;
+  }
+
+  .logo-icon {
+    width: 32px; height: 32px;
+    background: linear-gradient(135deg, var(--accent), var(--purple));
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+    font-family: var(--font-mono);
+    font-weight: 700;
+    color: white;
+  }
+
+  .logo-sub { color: var(--accent); }
+
+  .nav-actions { display: flex; align-items: center; gap: 12px; }
+
+  .nav-pill {
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 5px 14px;
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    font-family: var(--font-mono);
+  }
+
+  .btn-new {
+    background: linear-gradient(135deg, var(--accent), #3b82f6);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 18px;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: var(--transition);
+    letter-spacing: 0.01em;
+  }
+  .btn-new:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 20px rgba(79,156,249,0.35);
+  }
+  .btn-new:active { transform: translateY(0); }
+
+  /* LAYOUT */
+  .app-wrapper {
+    position: relative;
+    z-index: 1;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem;
+  }
+
+  /* HERO */
+  .hero {
+    text-align: center;
+    padding: 2.5rem 0 3rem;
+  }
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--accent-glow);
+    border: 1px solid rgba(79,156,249,0.3);
+    border-radius: 20px;
+    padding: 5px 14px;
+    font-size: 0.75rem;
+    color: var(--accent);
+    font-family: var(--font-mono);
+    font-weight: 500;
+    margin-bottom: 1.2rem;
+    animation: fadeInDown 0.6s ease both;
+  }
+  .hero h1 {
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 1.1;
+    margin-bottom: 0.8rem;
+    animation: fadeInUp 0.6s ease 0.1s both;
+    background: linear-gradient(135deg, var(--text-primary) 0%, var(--text-secondary) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .hero p {
+    font-size: 1rem;
+    color: var(--text-secondary);
+    max-width: 500px;
+    margin: 0 auto 2rem;
+    line-height: 1.6;
+    animation: fadeInUp 0.6s ease 0.2s both;
+  }
+
+  /* STATS ROW */
+  .stats-row {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: 2.5rem;
+    animation: fadeInUp 0.6s ease 0.3s both;
+  }
+  .stat-chip {
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 8px 18px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.82rem;
+  }
+  .stat-chip .val { font-weight: 700; color: var(--accent); font-family: var(--font-mono); }
+  .stat-chip .lbl { color: var(--text-secondary); }
+
+  /* PROBLEMS SECTION */
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.2rem;
+  }
+  .section-title {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .section-title .dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 8px var(--accent);
+  }
+  .section-badge {
+    background: var(--bg-raised);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 3px 10px;
+    font-size: 0.72rem;
+    font-family: var(--font-mono);
+    color: var(--text-muted);
+  }
+
+  /* PROBLEM CARDS */
+  .problems-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 1.2rem;
+    margin-bottom: 2.5rem;
+  }
+
+  .problem-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    cursor: pointer;
+    transition: var(--transition);
+    position: relative;
+    overflow: hidden;
+    animation: cardIn 0.4s ease both;
+  }
+  .problem-card:nth-child(2) { animation-delay: 0.07s; }
+  .problem-card:nth-child(3) { animation-delay: 0.14s; }
+
+  .problem-card::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent), var(--purple));
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.3s ease;
+  }
+  .problem-card:hover::before { transform: scaleX(1); }
+  .problem-card:hover {
+    border-color: var(--border-bright);
+    background: var(--bg-raised);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.3), 0 0 0 1px var(--border-bright);
+  }
+  .problem-card.active {
+    border-color: var(--accent);
+    background: rgba(79,156,249,0.05);
+  }
+  .problem-card.active::before { transform: scaleX(1); }
+
+  .card-num {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--accent);
+    background: var(--accent-glow);
+    border: 1px solid rgba(79,156,249,0.2);
+    border-radius: 4px;
+    padding: 2px 8px;
+    display: inline-block;
+    margin-bottom: 0.8rem;
+  }
+
+  .card-title {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 0.5rem;
+    line-height: 1.3;
+  }
+
+  .card-meta {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .meta-tag {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .card-status {
+    position: absolute;
+    top: 1rem; right: 1rem;
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.65rem;
+    font-weight: 700;
+  }
+  .status-pending { background: var(--bg-hover); border: 1px solid var(--border); color: var(--text-muted); }
+  .status-solved { background: var(--green-glow); border: 1px solid var(--green); color: var(--green); }
+
+  /* MAIN CONTENT AREA */
+  .content-area {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.2rem;
+    margin-bottom: 2rem;
+  }
+
+  @media (max-width: 900px) {
+    .content-area { grid-template-columns: 1fr; }
+    .problems-grid { grid-template-columns: 1fr; }
+  }
+
+  /* PANEL */
+  .panel {
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.9rem 1.3rem;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg-deep);
+    flex-shrink: 0;
+  }
+  .panel-title {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--text-secondary);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  /* PROBLEM STATEMENT */
+  .statement-body {
+    padding: 1.5rem;
+    overflow-y: auto;
+    flex: 1;
+    max-height: 450px;
+    line-height: 1.7;
+    font-size: 0.9rem;
+    color: var(--text-primary);
+  }
+  .statement-body h2 {
+    font-size: 1.2rem;
+    font-weight: 800;
+    margin-bottom: 0.5rem;
+    background: linear-gradient(90deg, var(--text-primary), var(--text-secondary));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .statement-body .stmt-section {
+    margin-top: 1rem;
+  }
+  .stmt-label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+    margin-bottom: 0.3rem;
+    font-family: var(--font-mono);
+  }
+  .stmt-content {
+    color: var(--text-secondary);
+    font-size: 0.88rem;
+  }
+  .stmt-example {
+    background: var(--bg-deep);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 0.8rem 1rem;
+    margin-top: 0.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+  }
+  .stmt-example pre { white-space: pre-wrap; color: var(--green); }
+
+  /* EDITOR PANEL */
+  .editor-container {
+    position: relative;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .editor-tabs {
+    display: flex;
+    background: var(--bg-deep);
+    border-bottom: 1px solid var(--border);
+    padding: 0 1rem;
+    gap: 0;
+    flex-shrink: 0;
+  }
+  .editor-tab {
+    padding: 8px 16px;
+    font-size: 0.78rem;
+    font-family: var(--font-mono);
+    color: var(--text-muted);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: var(--transition);
+  }
+  .editor-tab.active {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+
+  .code-editor-wrap {
+    position: relative;
+    flex: 1;
+  }
+
+  textarea.code-input {
+    width: 100%;
+    min-height: 320px;
+    height: 100%;
+    background: #0d1117;
+    color: #abb2bf;
+    font-family: var(--font-mono);
+    font-size: 0.88rem;
+    line-height: 1.6;
+    padding: 1rem 1rem 1rem 3.5rem;
+    border: none;
+    outline: none;
+    resize: vertical;
+    tab-size: 4;
+    caret-color: var(--accent);
+    position: relative;
+    z-index: 1;
+  }
+
+  .line-numbers {
+    position: absolute;
+    top: 0; left: 0;
+    width: 3rem;
+    padding: 1rem 0.5rem;
+    text-align: right;
+    font-family: var(--font-mono);
+    font-size: 0.88rem;
+    line-height: 1.6;
+    color: var(--text-muted);
+    user-select: none;
+    pointer-events: none;
+    background: #0d1117;
+    border-right: 1px solid var(--border);
+    z-index: 2;
+  }
+
+  .editor-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.8rem 1.2rem;
+    background: var(--bg-deep);
+    border-top: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+
+  .lang-badge {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.75rem;
+    font-family: var(--font-mono);
+    color: var(--text-muted);
+  }
+  .lang-dot { width: 8px; height: 8px; border-radius: 50%; background: #3572A5; }
+
+  .submit-btn {
+    background: linear-gradient(135deg, var(--green), #22c55e);
+    color: #0a1a0f;
+    border: none;
+    border-radius: 8px;
+    padding: 9px 24px;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: var(--transition);
+    letter-spacing: 0.02em;
+    position: relative;
+    overflow: hidden;
+  }
+  .submit-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 20px rgba(57,217,138,0.35);
+  }
+  .submit-btn:active { transform: translateY(0); }
+  .submit-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+  .submit-btn.submitting::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+    animation: shimmer 1.2s infinite;
+  }
+
+  /* RESULT TOAST */
+  .result-overlay {
+    position: fixed;
+    bottom: 2rem;
+    right: 2rem;
+    z-index: 200;
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+    pointer-events: none;
+  }
+
+  .result-toast {
+    background: var(--bg-raised);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1rem 1.5rem;
+    min-width: 280px;
+    max-width: 360px;
+    pointer-events: all;
+    animation: toastIn 0.35s cubic-bezier(0.34,1.56,0.64,1) both;
+    position: relative;
+    overflow: hidden;
+  }
+  .result-toast.high { border-left: 3px solid var(--green); }
+  .result-toast.mid { border-left: 3px solid var(--yellow); }
+  .result-toast.low { border-left: 3px solid var(--red); }
+
+  .toast-score {
+    font-size: 2rem;
+    font-weight: 800;
+    font-family: var(--font-mono);
+    line-height: 1;
+  }
+  .toast-score.high { color: var(--green); }
+  .toast-score.mid { color: var(--yellow); }
+  .toast-score.low { color: var(--red); }
+
+  .toast-label {
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-family: var(--font-mono);
+    margin-bottom: 0.3rem;
+  }
+  .toast-title { font-size: 0.85rem; font-weight: 700; color: var(--text-primary); margin-top: 0.4rem; }
+  .toast-msg { font-size: 0.78rem; color: var(--text-secondary); margin-top: 0.2rem; }
+
+  /* SUBMISSIONS TABLE */
+  .submissions-panel {
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+
+  .table-wrap { overflow-x: auto; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.82rem;
+  }
+  thead {
+    background: var(--bg-deep);
+    border-bottom: 1px solid var(--border);
+  }
+  th {
+    padding: 0.75rem 1.2rem;
+    text-align: left;
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    white-space: nowrap;
+  }
+  td {
+    padding: 0.85rem 1.2rem;
+    border-bottom: 1px solid rgba(42,51,71,0.5);
+    vertical-align: middle;
+  }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: var(--bg-hover); }
+
+  .score-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 52px;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 0.82rem;
+  }
+  .score-high { background: var(--green-glow); color: var(--green); border: 1px solid rgba(57,217,138,0.3); }
+  .score-mid { background: rgba(247,201,72,0.12); color: var(--yellow); border: 1px solid rgba(247,201,72,0.3); }
+  .score-low { background: var(--red-glow); color: var(--red); border: 1px solid rgba(255,95,114,0.3); }
+
+  .code-preview {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    max-width: 220px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .code-preview:hover { color: var(--accent); }
+
+  .expand-code {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(8,11,18,0.92);
+    z-index: 300;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+    backdrop-filter: blur(8px);
+  }
+  .expand-code.open { display: flex; }
+  .expand-inner {
+    background: var(--bg-raised);
+    border: 1px solid var(--border-bright);
+    border-radius: var(--radius);
+    max-width: 700px;
+    width: 100%;
+    max-height: 80vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .expand-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem 1.3rem;
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .expand-close {
+    width: 28px; height: 28px;
+    border-radius: 6px;
+    background: var(--bg-hover);
+    border: none;
+    color: var(--text-secondary);
+    cursor: pointer;
+    font-size: 1rem;
+    display: flex; align-items: center; justify-content: center;
+    transition: var(--transition);
+  }
+  .expand-close:hover { background: var(--red-glow); color: var(--red); }
+  .expand-body { overflow-y: auto; padding: 1.2rem; }
+  .expand-body pre { background: #0d1117; border-radius: var(--radius-sm); padding: 1rem; overflow-x: auto; }
+  .expand-body code { font-family: var(--font-mono); font-size: 0.85rem; color: #abb2bf; }
+
+  /* EMPTY STATE */
+  .empty-state {
+    text-align: center;
+    padding: 3rem 1rem;
+    color: var(--text-muted);
+  }
+  .empty-icon { font-size: 2.5rem; margin-bottom: 0.8rem; opacity: 0.5; }
+  .empty-text { font-size: 0.85rem; }
+
+  /* SCORE METER */
+  .score-meter {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .meter-bar {
+    flex: 1;
+    height: 4px;
+    background: var(--bg-hover);
+    border-radius: 2px;
+    overflow: hidden;
+    max-width: 80px;
+  }
+  .meter-fill {
+    height: 100%;
+    border-radius: 2px;
+    transition: width 0.6s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  /* ANIMATIONS */
+  @keyframes fadeInDown {
+    from { opacity: 0; transform: translateY(-12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes cardIn {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes toastIn {
+    from { opacity: 0; transform: translateX(30px) scale(0.95); }
+    to { opacity: 1; transform: translateX(0) scale(1); }
+  }
+  @keyframes shimmer {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(100%); }
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 5px; height: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border-bright); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--accent-dim); }
+
+  /* MOBILE */
+  @media (max-width: 600px) {
+    nav { padding: 0 1rem; }
+    .app-wrapper { padding: 1.5rem 1rem; }
+    .hero h1 { font-size: 1.8rem; }
+    .content-area { gap: 1rem; }
+  }
+
+  .no-select-msg {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 200px;
+    color: var(--text-muted);
+    gap: 0.8rem;
+    font-size: 0.88rem;
+  }
+  .no-select-icon { font-size: 2rem; opacity: 0.4; }
+
+  .hljs { background: transparent !important; }
+
+  .problem-idx-label {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--text-muted);
+  }
+  .time-label {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--text-muted);
+  }
+
+  .selected-problems-title {
+    font-size: 1.3rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--text-primary);
+  }
+
+  .refresh-hint {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-logo" href="#">
+    <div class="logo-icon">Py</div>
+    <span>Py<span class="logo-sub">Judge</span></span>
+  </a>
+  <div class="nav-actions">
+    <div class="nav-pill" id="totalSolved">0 / 3 solved</div>
+    <button class="btn-new" onclick="loadNewProblems()">↻ New Set</button>
+  </div>
+</nav>
+
+<div class="app-wrapper">
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-badge">🐍 Python Competitive Programming</div>
+    <h1>Practice. Submit.<br>Level Up.</h1>
+    <p>3 random problems from a pool of 54. Write your solution, submit, and see how close you got.</p>
+    <div class="stats-row">
+      <div class="stat-chip"><span class="val">54</span><span class="lbl">total problems</span></div>
+      <div class="stat-chip"><span class="val" id="statSubmissions">0</span><span class="lbl">submissions</span></div>
+      <div class="stat-chip"><span class="val" id="statBestScore">—</span><span class="lbl">best score</span></div>
+      <div class="stat-chip"><span class="val" id="statAvgScore">—</span><span class="lbl">avg score</span></div>
+    </div>
+  </div>
+
+  <!-- SELECTED PROBLEMS -->
+  <div class="section-header">
+    <div class="section-title">
+      <div class="dot"></div>
+      <span class="selected-problems-title">Today's Problems</span>
+    </div>
+    <span class="refresh-hint">click a problem to open editor</span>
+  </div>
+
+  <div class="problems-grid" id="problemsGrid"></div>
+
+  <!-- CONTENT AREA -->
+  <div id="mainContent" style="display:none">
+    <div class="section-header" style="margin-bottom:1rem">
+      <div class="section-title">
+        <div class="dot"></div>
+        <span id="activeProblemTitle" style="font-size:0.95rem;font-weight:700"></span>
+      </div>
+    </div>
+    <div class="content-area">
+      <!-- STATEMENT -->
+      <div class="panel">
+        <div class="panel-header">
+          <span class="panel-title">Problem Statement</span>
+          <span class="problem-idx-label" id="problemIdx"></span>
+        </div>
+        <div class="statement-body" id="statementBody"></div>
+      </div>
+
+      <!-- EDITOR -->
+      <div class="panel">
+        <div class="panel-header">
+          <span class="panel-title">Code Editor</span>
+          <span class="lang-badge"><span class="lang-dot"></span>Python 3</span>
+        </div>
+        <div class="editor-tabs">
+          <div class="editor-tab active">solution.py</div>
+        </div>
+        <div class="editor-container">
+          <div class="code-editor-wrap">
+            <div class="line-numbers" id="lineNumbers">1</div>
+            <textarea class="code-input" id="codeEditor" 
+              placeholder="# Write your Python solution here...&#10;&#10;" 
+              spellcheck="false"
+              autocorrect="off"
+              autocapitalize="off"></textarea>
+          </div>
+          <div class="editor-footer">
+            <div class="lang-badge">
+              <span id="charCount" style="font-size:0.7rem;color:var(--text-muted)">0 chars</span>
+            </div>
+            <button class="submit-btn" id="submitBtn" onclick="submitSolution()">
+              ▶ Submit
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SUBMISSIONS -->
+  <div class="section-header" style="margin-top:2.5rem">
+    <div class="section-title">
+      <div class="dot" style="background:var(--purple);box-shadow:0 0 8px var(--purple)"></div>
+      Submission History
+    </div>
+    <span class="section-badge" id="subCount">0 submissions</span>
+  </div>
+
+  <div class="submissions-panel">
+    <div class="table-wrap">
+      <table id="submissionsTable">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Problem</th>
+            <th>Score</th>
+            <th>Status</th>
+            <th>Code</th>
+            <th>Time</th>
+          </tr>
+        </thead>
+        <tbody id="submissionsBody">
+          <tr>
+            <td colspan="6">
+              <div class="empty-state">
+                <div class="empty-icon">📭</div>
+                <div class="empty-text">No submissions yet. Select a problem and submit your solution!</div>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST CONTAINER -->
+<div class="result-overlay" id="toastContainer"></div>
+
+<!-- CODE MODAL -->
+<div class="expand-code" id="codeModal" onclick="closeModal(event)">
+  <div class="expand-inner">
+    <div class="expand-header">
+      <span style="font-weight:700;font-size:0.9rem" id="modalTitle">Code</span>
+      <button class="expand-close" onclick="document.getElementById('codeModal').classList.remove('open')">✕</button>
+    </div>
+    <div class="expand-body">
+      <pre><code class="language-python" id="modalCode"></code></pre>
+    </div>
+  </div>
+</div>
+
+<script>
+// ==================== DATA ====================
+const PROBLEMS_DATA = [{"title": "P.1.1A. Sum", "statement": "P.1.1A. Sum\n\ntime limit per test 0.25 seconds\n\nmemory limit per test 100 megabytes\n\nGiven any integers a, b, and c, find their sum.\n\nInput\n\nThree integers are given in three lines. (|a,b,c|≤1012).\n\nOutput\n\nThe value of the sum.\n\nExample\n\nInput\n\n3\n\n8\n\n5\n\nOutput\n\n16", "solution": "a = int(input())\nb = int(input())\nc = int(input())\nprint(a + b + c)"}, {"title": "P.1.1B. Multiplication", "statement": "P.1.1B. Multiplication\n\ntime limit per test 0.25 seconds\n\nmemory limit per test 100 megabytes\n\nGiven any integers a, b, and c, find their multiplication.\n\nSince the result can be very large, output the result modulo 1018\n\nInput\n\nThree integers are given in one lines. (|a,b,c|≤1012).\n\nOutput\n\nThe value of the multiplication.\n\nExample\n\nInput\n\n45 6 7\n\nOutput\n\n1890\n\na, b, c = map(int, input().split())", "solution": "print((a * b * c) % (10**18))"}, {"title": "P.1.1C. Addition as String and as Integer", "statement": "P.1.1C. Addition as String and as Integer\n\ntime limit per test 0.25 seconds\n\nmemory limit per test 4 megabytes\n\nYou are given two values a and b.\n\nFirst, output their sum when treated as strings (concatenation). Then, output their sum when treated as integers.\n\nNote! The final result for the integer addition must be printed as an integer type.\n\nInput\n\nThe input consists of two lines.\n\nEach line contains one value a and b;\n\nOutput\n\nPrint four lines:\n\n- The first two lines — show the addition in expression form when treated as strings.\n\n- The next two lines — show the addition in expression form when treated as integers.\n\nThe final numeric result in integer addition must be printed as an integer.\n\nExamples\n\nInput\n\n5\n\n7\n\nOutput\n\nstring: a+b=5+7=57;\n\nstring: b+a=7+5=75;\n\ninteger: a+b=5+7=12;\n\ninteger: b+a=7+5=12.\n\nInput\n\n03\n\n00\n\nOutput\n\nstring: a+b=03+00=300;\n\nstring: b+a=00+03=3;\n\ninteger: a+b=3+0=3;\n\ninteger: b+a=0+3=3.", "solution": "a = input()\nb = input()\n# string ретінде\nprint(f\"string: a+b={a}+{b}={a+b};\")\nprint(f\"string: b+a={b}+{a}={b+a};\")\n# integer ретінде\nai = int(a)\nbi = int(b)\nprint(f\"integer: a+b={ai}+{bi}={ai+bi};\")\nprint(f\"integer: b+a={bi}+{ai}={bi+ai}.\")"}, {"title": "P.1.2A. A + B", "statement": "P.1.2A. A + B\n\ntime limit pe r test 0.25 seconds\n\nmemory limit per test 100 megabytes\n\nGiven two integers a and b, perform addition (a + b) in two different ways:\n\n- As integers\n\n- As strings\n\nFor each operation, output the result together with its type.\n\nInput\n\nTwo integers are given, each on a separate line. (|a,b|≤1012).\n\nOutput\n\nOn the first line, output the type and the result of adding a and b as integers.\n\nOn the second line, output the type and the result of adding a and b as strings.\n\nExample\n\nInput\n\n3\n\n8\n\nOutput\n\n<class 'int'> 11\n\n<class 'str'> 38", "solution": "a = input()\nb = input()\nprint(type(int(a) + int(b)), int(a) + int(b))\nprint(type(a + b), a + b)"}, {"title": "P.1.2B. Movements", "statement": "P.1.2B. Movements\n\ntime limit per test 0.25 seconds\n\nmemory limit per test 100 megabytes\n\nYou are standing at position a on a number line.\n\nWrite a program to calculate where you will end up if you move b steps forward, and where you will end up if you move c steps backward.\n\nPrint the results using the specific sentences described below.\n\nInput\n\nThree integers are given in one line. (1≤a,b,c≤1012).\n\nOutput\n\nMoving b steps forward from a takes you to a+b;\n\nGoing c steps back from a takes you to a-c.\n\nExample\n\nInput\n\n45 6 7\n\nOutput\n\nMoving 6 steps forward from 45 takes you to 51;\n\nGoing 7 steps back from 45 takes you to 38.\n\na, b, c = map(int, input().split())", "solution": "print(f\"Moving {b} steps forward from {a} takes you to {a+b};\")\nprint(f\"Going {c} steps back from {a} takes you to {a-c}.\")"}, {"title": "P.1.2C. Multiplication as String and as Integer", "statement": "P.1.2C. Multiplication as String and as Integer\n\ntime limit per test 1 second\n\nmemory limit per test 256 megabytes\n\nYou are given two values a and b.\n\nPerform multiplication in two different ways:\n\n- Treat one value as a string and multiply it by the other value as an integer.\n\n- Treat both values as integers and multiply them normally.\n\nInput\n\nThe input consists of two lines.\n\nEach line contains one value a and b;\n\nOutput\n\nPrint four lines:\n\n- The first two lines — show the multiplication when a string is multiplied by an integer.\n\n- The next two lines — show the multiplication when both values are treated as integers.\n\nThe final numeric result in integer multiplication must be printed as an integer.\n\nExamples\n\nInput\n\n5\n\n7\n\nOutput\n\nstring: a*b=5*7=5555555;\n\nstring: b*a=7*5=77777;\n\ninteger: a*b=5*7=35;\n\ninteger: b*a=7*5=35.\n\nInput\n\n03\n\n001\n\nOutput\n\nstring: a*b=03*001=3;\n\nstring: b*a=001*03=1001001;\n\ninteger: a*b=3*1=3;\n\ninteger: b*a=1*3=3.", "solution": "a = input()\nb = input()\n# string * int\nprint(f\"string: a*b={a}*{b}={a * int(b)};\")\nprint(f\"string: b*a={b}*{a}={b * int(a)};\")\n# integer * integer\nai = int(a)\nbi = int(b)\nprint(f\"integer: a*b={ai}*{bi}={ai*bi};\")\nprint(f\"integer: b*a={bi}*{ai}={bi*ai}.\")"}, {"title": "P.1.3A. Equation", "statement": "P.1.3A. Equation\n\ntime limit per test 0.25 seconds\n\nmemory limit per test 100 megabytes\n\nYou are given three integers a, b, and c.\n\nCalculate their sum and print the result in the following format: a+b+c=sum\n\nInput\n\nThree integers are given in three lines. (0≤a,b,c≤1012).\n\nOutput\n\nPrint the sum in the format: a+b+c=sum\n\nThere must be no spaces in the output.\n\nExample\n\nInput\n\n3\n\n8\n\n5\n\nOutput\n\n3+8+5=16", "solution": "a = int(input())\nb = int(input())\nc = int(input())\nprint(f\"{a}+{b}+{c}={a+b+c}\")"}, {"title": "P.1.3B. Real Numbers", "statement": "P.1.3B. Real Numbers\n\ntime limit per test 0.25 seconds\n\nmemory limit per test 4 megabytes\n\nYou are given three real (floating-point) numbers a, b, and c in a single line.\n\nCalculate their product and print the result in the following format: **a*b*c=result\n\nThe result must be printed as an integer.\n\nInput\n\nA single line contains three real numbers (0≤a,b,c≤109).\n\nOutput\n\nPrint the result as an integer.\n\nExamples\n\nInput\n\n1 2 3\n\nOutput**\n\n1*2*3=6\n\nInput\n\n1 2 3.14\n\nOutput\n\n1*2*3.14=6\n\na, b, c = input().split()", "solution": "res = int(float(a) * float(b) * float(c))\nprint(f\"{a}*{b}*{c}={res}\")"}, {"title": "P.1.3C. Decimal Construction and Self-Addition", "statement": "P.1.3C. Decimal Construction and Self-Addition\n\ntime limit per test 1 second\n\nmemory limit per test 256 megabytes\n\nYou are given two values a and b.\n\nConstruct decimal numbers in two different ways:\n\n- Treat both values as strings and construct the numbers a.b and b.a, then compute their self-addition.\n\n- Treat both values as integers and then construct the numbers a.b and b.a, then compute their self-addition.\n\nInput\n\nThe input consists of two lines.\n\nThe first line contains the value a.\n\nThe second line contains the value b.\n\nOutput\n\nPrint four lines:\n\n- The first two lines — show the constructed decimal numbers and their self-addition when treated as strings.\n\n- The next two lines — show the constructed decimal numbers and their self-addition when treated as integers.\n\nThe final numeric result in each construction must be printed as a floating-point number.\n\nThe output format must match exactly as shown in the examples.\n\nExamples\n\nInput\n\n5\n\n7\n\nOutput\n\nstring: a.b+a.b=5.7+5.7=11.4;\n\nstring: b.a+b.a=7.5+7.5=15.0;\n\ninteger: a.b+a.b=5.7+5.7=11.4;\n\ninteger: b.a+b.a=7.5+7.5=15.0.\n\nInput\n\n03\n\n001\n\nOutput\n\nstring: a.b+a.b=03.001+03.001=6.002;\n\nstring: b.a+b.a=001.03+001.03=2.06;\n\ninteger: a.b+a.b=3.1+3.1=6.2;\n\ninteger: b.a+b.a=1.3+1.3=2.6.", "solution": "a = input()\nb = input()\n# string ретінде\nab_str = float(a + \".\" + b)\nba_str = float(b + \".\" + a)\nprint(f\"string: a.b+a.b={a}.{b}+{a}.{b}={ab_str*2};\")\nprint(f\"string: b.a+b.a={b}.{a}+{b}.{a}={ba_str*2};\")\n# integer ретінде\nai = int(a)\nbi = int(b)\nab_int = float(str(ai) + \".\" + str(bi))\nba_int = float(str(bi) + \".\" + str(ai))\nprint(f\"integer: a.b+a.b={ai}.{bi}+{ai}.{bi}={ab_int*2};\")\nprint(f\"integer: b.a+b.a={bi}.{ai}+{bi}.{ai}={ba_int*2}.\")"}, {"title": "P.2.1A. Last Digit", "statement": "P.2.1A. Last Digit\n\ntime limit per test 0.25 seconds\n\nmemory limit per test 100 megabytes\n\nGiven any integers n. Your task is to determine its last digit.\n\nPrint the result in the required format.\n\nInput\n\nThe input contains a single integer n. (−10100≤n≤10100).\n\nOutput\n\nPrint a single line in the following format: The last digit of n is d!\n\nExample\n\nInput\n\n123\n\nOutput\n\nThe last digit of 123 is 3!", "solution": "n = input()\nprint(f\"The last digit of {n} is {n[-1]}!\")"}, {"title": "P.2.1B. The Difference", "statement": "P.2.1B. The Difference\n\ntime limit per test 0.25 seconds\n\nmemory limit per test 100 megabytes\n\nYou are given two non-negative numbers.\n\nYour task is to find the difference between these two numbers.\n\nPrint the difference between the smaller and the larger number.\n\nInput\n\nThe input contains a single line with two integers a and b (0≤a,b≤109), separated by a space.\n\nOutput\n\nPrint a single line in the following format: The difference between these two numbers <smaller_number> and <bigger_number> is <result>!\n\nExamples\n\nInput\n\n34 12\n\nOutput\n\nThe difference between these two numbers 12 and 34 is 22!\n\nInput\n\n021 12\n\nOutput\n\nThe difference between these two numbers 12 and 021 is 9!", "solution": "a, b = input().split()\nai = int(a)\nbi = int(b)\nsmall = min(ai, bi)\nbig = max(ai, bi)\n# шығару кезінде бастапқы форматты сақтау\nsmall_str = a if ai == small else b\nbig_str = a if ai == big else b\nprint(f\"The difference between these two numbers {small_str} and {big_str} is {big - small}!\")"}, {"title": "P.2.1C. Life Stage", "statement": "P.2.1C. Life Stage\n\ntime limit per test 0.25 seconds\n\nmemory limit per test 4 megabytes\n\nYou are given three indicators of a person's life: Time, Energy, and Money.\n\nEach indicator is either present (YES) or absent (NO).\n\nYour task is to determine the life state according to the following rules:\n\n| Time | Energy | Money | Life Stage |\n| --- | --- | --- | --- |\n| + | + | - | Young |\n| + | - | + | Old |\n| - | + | + | Adult |\n| + | - | - | Retired |\n| - | + | - | Student |\n| - | - | + | Rich |\n| + | + | + | Dream |\n| - | - | - | Maks |\n\nInput\n\nA single line with three words separated by commas and optional spaces: time_status, energy_status, money_status.\n\nEach word is either YES or NO.\n\nOutput\n\nPrint four lines:\n\n- Time: <YES/NO>\n\n- Energy: <YES/NO>\n\n- Money: <YES/NO>\n\n- Then, you are \"<Life Stage>\"!\n\nExamples\n\nInput\n\nYES, YES, NO.\n\nOutput\n\nTime: YES\n\nEnergy: YES\n\nMoney: NO\n\nThen, you are \"Young\"!\n\nInput\n\nNO, NO, NO.\n\nOutput\n\nTime: NO\n\nEnergy: NO\n\nMoney: NO\n\nThen, you are \"Maks\"!", "solution": "s = input().replace('.', '').replace(' ', '')\nt, e, m = s.split(',')\nprint(f\"Time: {t}\")\nprint(f\"Energy: {e}\")\nprint(f\"Money: {m}\")\nif t == \"YES\" and e == \"YES\" and m == \"NO\":\n    ans = \"Young\"\nelif t == \"YES\" and e == \"NO\" and m == \"YES\":\n    ans = \"Old\"\nelif t == \"NO\" and e == \"YES\" and m == \"YES\":\n    ans = \"Adult\"\nelif t == \"YES\" and e == \"NO\" and m == \"NO\":\n    ans = \"Retired\"\nelif t == \"NO\" and e == \"YES\" and m == \"NO\":\n    ans = \"Student\"\nelif t == \"NO\" and e == \"NO\" and m == \"YES\":\n    ans = \"Rich\"\nelif t == \"YES\" and e == \"YES\" and m == \"YES\":\n    ans = \"Dream\"\nelse:\n    ans = \"Maks\"\nprint(f'Then, you are \"{ans}\"!')"}, {"title": "P.2.2A. Penultimate Digit", "statement": "P.2.2A. Penultimate Digit\n\ntime limit per test 0.25 seconds\n\nmemory limit per test 100 megabytes\n\nGiven any integers n. Your task is to determine its penultimate digit.\n\nPrint the result in the required format.\n\nInput\n\nThe input contains a single integer n. (−10100≤n≤10100).\n\nOutput\n\nPrint a single line in the following format: The penultimate digit of n is d!\n\nExample\n\nInput\n\n123\n\nOutput\n\nThe penultimate digit of 123 is 2!", "solution": "s = input()\nn = s.lstrip('-')\nd = n[-2] if len(n) > 1 else '0'\nprint(f\"The penultimate digit of {s} is {d}!\")"}, {"title": "P.2.2B. Bigger Number", "statement": "P.2.2B. Bigger Number\n\ntime limit per test 0.25 seconds\n\nmemory limit per test 100 megabytes\n\nYou are given two non-negative numbers.\n\nYour task is to determine which order of concatenation produces a larger integer: concatenating the first number to the second, or the second to the first.\n\nPrint the resulting larger number in the required format.\n\nInput\n\nThe input contains a single line with two integers a and b (0≤a,b≤109), separated by a space.\n\nOutput\n\nPrint a single line in the following format: By concatenating <first> to <second>, we get the bigger number <result>!\n\nExamples\n\nInput\n\n12 34\n\nOutput\n\nBy concatenating 34 to 12, we get the bigger number 3412!\n\nInput\n\n010 10\n\nOutput\n\nBy concatenating 10 to 010, we get the bigger number 10010!", "solution": "a, b = input().split()\nab = int(a + b)\nba = int(b + a)\nif ab > ba:\n    print(f\"By concatenating {b} to {a}, we get the bigger number {a+b}!\")\nelse:\n    print(f\"By concatenating {a} to {b}, we get the bigger number {b+a}!\")"}, {"title": "P.2.2C. Student Grade", "statement": "P.2.2C. Student Grade\n\ntime limit per test 0.25 seconds\n\nmemory limit per test 4 megabytes\n\nA student receives a score for a subject. Based on the score, a letter grade is assigned according to the following rules:\n\n- Score 90 or higher → grade A\n\n- Score 80 to 89 → grade B\n\n- Score 70 to 79 → grade C\n\n- Score 60 to 69 → grade D\n\n- Score below 60 → grade F\n\nGiven the student's name, the subject name, and the score, determine the letter grade and print the result in the required format.\n\nInput\n\nThe input consists of three lines:\n\n- A string student — the student's name.\n\n- A string subject — the name of the subject.\n\n- An integer score — the student's score.\n\nOutput\n\nPrint a single line in the following format: Student got grade \"GRADE\" in subject.\n\nExamples\n\nInput\n\nMagzhan\n\nC programming\n\n95\n\nOutput\n\nMagzhan got grade \"A\" in C programming.\n\nInput\n\nBill Gates\n\nKazakh language\n\n55\n\nOutput\n\nBill Gates got grade \"F\" in Kazakh language.", "solution": "student = input()\nsubject = input()\nscore = int(input())\nif score >= 90:\n    grade = \"A\"\nelif score >= 80:\n    grade = \"B\"\nelif score >= 70:\n    grade = \"C\"\nelif score >= 60:\n    grade = \"D\"\nelse:\n    grade = \"F\"\nprint(f'{student} got grade \"{grade}\" in {subject}.')"}, {"title": "P.2.3A. Third Digit", "statement": "P.2.3A. Third Digit\n\ntime limit per test 0.25 seconds\n\nmemory limit per test 100 megabytes\n\nGiven an integer n. Your task is to determine its third digit from the right.\n\nPrint the result in the required format.\n\nInput\n\nThe input contains a single integer n. (−10100≤n≤10100).\n\nOutput\n\nPrint a single line in the following format: The third digit of <n> is <d>!\n\nExample\n\nInput\n\n12345\n\nOutput\n\nThe third digit of 12345 is 3!", "solution": "s = input()\nn = s.lstrip('-')\nd = n[-3] if len(n) >= 3 else '0'\nprint(f\"The third digit of {s} is {d}!\")"}, {"title": "P.2.3B. Better Operation", "statement": "P.2.3B. Better Operation\n\ntime limit per test 0.25 seconds\n\nmemory limit per test 100 megabytes\n\nYou are given two integers.\n\nYour task is to determine which operation produces the larger result:\n\n- the sum of the numbers\n\n- the product of the numbers\n\nPrint the larger result in the required format.\n\nThe numbers in the output must be printed in ascending order.\n\nInput\n\nThe input contains a single line with two integers a and b (|a,b|≤109), separated by a space.\n\nOutput\n\nPrint a single line in the following format:\n\nIf we <operation> these two numbers <smaller_number> and <bigger_number>, we get bigger number <result>!\n\nIf both operations produce the same result:\n\nIf we sum or multiply these two numbers <smaller_number> and <bigger_number>, we get the same result <result>!\n\nExamples\n\nInput\n\n2 1\n\nOutput\n\nIf we sum these two numbers 1 and 2, we get bigger number 3!\n\nInput\n\n2 3\n\nOutput\n\nIf we multiply these two numbers 2 and 3, we get bigger number 6!", "solution": "a, b = map(int, input().split())\nsmall = min(a, b)\nbig = max(a, b)\ns = a + b\np = a * b\nif s > p:\n    print(f\"If we sum these two numbers {small} and {big}, we get bigger number {s}!\")\nelif p > s:\n    print(f\"If we multiply these two numbers {small} and {big}, we get bigger number {p}!\")\nelse:\n    print(f\"If we sum or multiply these two numbers {small} and {big}, we get the same result {s}!\")"}, {"title": "P.2.3C. Triangle Type", "statement": "P.2.3C. Triangle Type\n\ntime limit per test 0.25 seconds\n\nmemory limit per test 100 megabytes\n\nYou are given three integers representing the lengths of three segments.\n\nYour task is to determine whether these segments can form a triangle. If they can, determine the type of the triangle.\n\nUse the following rules:\n\n- If the segments cannot form a triangle, print Impossible.\n\n- If all three sides are equal → Equilateral.\n\n- If exactly two sides are equal → Isosceles.\n\n- If all sides are different → Scalene.\n\nA triangle exists only if the triangle inequality holds.\n\nInput\n\nA single line with three integers (1≤a,b,c≤109), separated by a space.\n\nOutput\n\nPrint two lines:\n\n- Sides: <side1> <side2> <side3> with ascending order.\n\n- Triangle: <type>\n\nExamples\n\nInput\n\n3 4 5\n\nOutput\n\nSides: 3 4 5\n\nTriangle: Scalene\n\nInput\n\n3 4 10\n\nOutput\n\nSides: 3 4 10\n\nTriangle: Impossible\n\na, b, c = map(int, input().split())\n\n# өсу ретімен", "solution": "sides = sorted([a, b, c])\nx, y, z = sides\nprint(f\"Sides: {x} {y} {z}\")\n# үшбұрыш шарты\nif x + y <= z:\n    print(\"Triangle: Impossible\")\nelse:\n    if x == y == z:\n        print(\"Triangle: Equilateral\")\n    elif x == y or y == z or x == z:\n        print(\"Triangle: Isosceles\")\n    else:\n        print(\"Triangle: Scalene\")"}, {"title": "P.3.1A. Quadratic Growth", "statement": "P.3.1A. Quadratic Growth\n\ntime limit per test 1 second\n\nmemory limit per test 256 megabytes\n\nGiven an integer n, print all perfect square numbers not exceeding n.\n\nInput\n\nA single integer n (1≤n≤109).\n\nOutput\n\nPrint all perfect squares less than or equal to n in increasing order.\n\nExamples\n\nInput\n\n9\n\nOutput\n\n1 4 9 \n\nInput\n\n50\n\nOutput\n\n1 4 9 16 25 36 49", "solution": "n = int(input())\ni = 1\nwhile i * i <= n:\n    print(i * i, end=\" \")\n    i += 1"}, {"title": "P.3.1B. Sum with Expression", "statement": "P.3.1B. Sum with Expression\n\ntime limit per test 0.25 seconds\n\nmemory limit per test 100 megabytes\n\nYou are given two integers.\n\nYour task is to output the sum of all integers between a and b inclusive, along with the full expression used to compute the sum:\n\n- If a<b, sum all integers from a to b in increasing order.\n\n- Otherwise, sum all integers from a to b in decreasing order.\n\nInput\n\nA single line containing two integers (0≤a,b≤105).\n\nOutput\n\nPrint the expression in the following format:\n\n- Numbers are joined by \"+\"\n\n- The last number is followed by \"=\"\n\n- Then print the total sum\n\n- Finally, print \"!\"\n\nExamples\n\nInput\n\n1 5\n\nOutput\n\n1+2+3+4+5=15!\n\nInput\n\n7 4\n\nOutput\n\n7+6+5+4=22!", "solution": "a, b = map(int, input().split())\nnums = []\nif a <= b:\n    for i in range(a, b + 1):\n        nums.append(i)\nelse:\n    for i in range(a, b - 1, -1):\n        nums.append(i)\ns = sum(nums)\nprint(\"+\".join(map(str, nums)) + f\"={s}!\")"}, {"title": "Unknown", "statement": "P.3.1C. Woosong University Kazakhstan\n\ntime limit per test 1 second\n\nmemory limit per test 10 megabytes\n\nYou are given two integers a and b.\n\nConsider all integers from a to b (inclusive) in increasing order.\n\nFor each integer i, output:\n\n- \"Woosong!\" if i is divisible by 3\n\n- \"University!\" if i is divisible by 5\n\n- \"Kazakhstan!\" if i is divisible by 7\n\n- if divisible by 3 and 5 → \"Woosong University!!\"\n\n- if divisible by 3 and 7 → \"Woosong Kazakhstan!!\"\n\n- if divisible by 5 and 7 → \"University Kazakhstan!!\"\n\n- if divisible by 3, 5, and 7 → \"Woosong University Kazakhstan!!!\"\n\n- if i is not divisible by 3, 5, or 7, output the number followed by a dot \".\"\n\nInput\n\nTwo integers a and b, each on a separate line (1≤a,b≤105).\n\nOutput\n\nEach result must be printed on a separate line.\n\nExamples\n\nInput\n\n1\n\n35\n\nOutput\n\n1.\n\n2.\n\nWoosong!\n\n4.\n\nUniversity!\n\nWoosong!\n\nKazakhstan!\n\n8.\n\nWoosong!\n\nUniversity!\n\n11.\n\nWoosong!\n\n13.\n\nKazakhstan!\n\nWoosong University!!\n\n16.\n\n17.\n\nWoosong!\n\n19.\n\nUniversity!\n\nWoosong Kazakhstan!!\n\n22.\n\n23.\n\nWoosong!\n\nUniversity!\n\n26.\n\nWoosong!\n\nKazakhstan!\n\n29.\n\nWoosong University!!\n\n31.\n\n32.\n\nWoosong!\n\n34.\n\nUniversity Kazakhstan!!\n\nInput\n\n111\n\n99\n\nOutput\n\nWoosong!\n\nUniversity!\n\n101.\n\nWoosong!\n\n103.\n\n104.\n\nWoosong University Kazakhstan!!!\n\n106.\n\n107.\n\nWoosong!\n\n109.\n\nUniversity!\n\nWoosong!", "solution": "a = int(input())\nb = int(input())\nstep = 1 if a <= b else -1\nfor i in range(a, b + step, step):\n    res = \"\"\n    if i % 3 == 0:\n        res += \"Woosong \"\n    if i % 5 == 0:\n        res += \"University \"\n    if i % 7 == 0:\n        res += \"Kazakhstan \"\n    if res == \"\":\n        print(f\"{i}.\")\n    else:\n        words = res.strip()\n        count = len(words.split())\n        print(words + \"!\" * count)"}, {"title": "P.3.2A. All Powers of Two", "statement": "P.3.2A. All Powers of Two\n\ntime limit per test 1 second\n\nmemory limit per test 256 megabytes\n\nGiven an integer n, print all integer powers of two (2k) that do not exceed n.\n\nInput\n\nA single integer n (1≤n≤1018).\n\nOutput\n\nPrint all powers of two not exceeding n in ascending order.\n\nExamples\n\nInput\n\n8\n\nOutput\n\n1 2 4 8 \n\nInput\n\n50\n\nOutput\n\n1 2 4 8 16 32", "solution": "n = int(input())\nx = 1\nwhile x <= n:\n    print(x, end=\" \")\n    x *= 2"}, {"title": "P.3.2B. Sum with Expression by Mod", "statement": "P.3.2B. Sum with Expression by Mod\n\ntime limit per test 0.25 seconds\n\nmemory limit per test 100 megabytes\n\nYou are given three integers a, b and c.\n\nConsider all integers between a and b (inclusive) that are divisible by c.\n\n- If a<b, process these numbers in increasing order.\n\n- Otherwise, process them in decreasing order.\n\nYour task is to print the full expression of their sum.\n\nInput\n\nA single line containing two integers (0≤a,b≤105,1≤c≤105).\n\nOutput\n\nPrint the expression in the following format:\n\n- Numbers are joined by \"+\"\n\n- The last number is followed by \"=\"\n\n- Then print the total sum\n\n- Finally, print \"!\"\n\nExamples\n\nInput\n\n1 15 2\n\nOutput\n\n2+4+6+8+10+12+14=56!\n\nInput\n\n7 4 1\n\nOutput\n\n7+6+5+4=22!\n\na, b, c = map(int, input().split())", "solution": "nums = []\nif a <= b:\n    for i in range(a, b + 1):\n        if i % c == 0:\n            nums.append(i)\nelse:\n    for i in range(a, b - 1, -1):\n        if i % c == 0:\n            nums.append(i)\ns = sum(nums)\nprint(\"+\".join(map(str, nums)) + f\"={s}!\")"}, {"title": "P.3.2C. Check Prime Number", "statement": "P.3.2C. Check Prime Number\n\ntime limit per test 0.25 seconds\n\nmemory limit per test 4 megabytes\n\nYou are given a single integer n.\n\nYour task is to determine whether n is a prime number.\n\nA number is prime if it is greater than 1 and divisible only by 1 and itself.\n\nInput\n\nA single integer n (2≤n≤109).\n\nOutput\n\nPrint two lines:\n\nOn the first line:\n\n- YES! if n is a prime number;\n\n- NO! otherwise.\n\nOn the second line:\n\n- If n is a prime number, print: Because the number <n> is a prime number.\n\n- Otherwise, print: Because the number <n> is divisible by <d>. (where d is a divisor of n.)\n\nExamples\n\nInput\n\n7\n\nOutput\n\nYES!\n\nBecause the number 7 is a prime number.\n\nInput\n\n8\n\nOutput\n\nNO!\n\nBecause the number 8 is divisible by 2.", "solution": "n = int(input())\nfor i in range(2, int(n**0.5) + 1):\n    if n % i == 0:\n        print(\"NO!\")\n        print(f\"Because the number {n} is divisible by {i}.\")\n        break\nelse:\n    print(\"YES!\")\n    print(f\"Because the number {n} is a prime number.\")"}, {"title": "P.3.3A. Sum of Digits", "statement": "P.3.3A. Sum of Digits\n\ntime limit per test 0.25 seconds\n\nmemory limit per test 100 megabytes\n\nYou are given a number n.\n\nPrint its digits in reverse order as a sum, and then print the total sum of those digits.\n\nInput\n\nThe input contains a single integer n. (0≤n≤10100).\n\nOutput\n\nPrint the digits of n in reverse order separated by \"+\", followed by \"=\" and their sum, ending with \"!\".\n\nExamples\n\nInput\n\n12345\n\nOutput\n\n5+4+3+2+1=15!\n\nInput\n\n1000\n\nOutput\n\n0+0+0+1=1!", "solution": "n = input()\ndigits = list(n[::-1])  # кері айналдыру\ns = sum(map(int, digits))\nprint(\"+\".join(digits) + f\"={s}!\")"}, {"title": "P.3.3B. Count Fibonacci Numbers", "statement": "P.3.3B. Count Fibonacci Numbers\n\ntime limit per test 0.25 seconds\n\nmemory limit per test 100 megabytes\n\nYou are given a number n.\n\nPrint all Fibonacci numbers not greater than n. Then print how many such numbers there are.\n\nThe Fibonacci sequence is defined as:\n\n- F1=1\n\n- F2=1\n\n- Fi=Fi−1+Fi−2\n\nInput\n\nA single integer n. (0≤n≤10100).\n\nOutput\n\n- First line: all Fibonacci numbers not greater than n;\n\n- Second line: the count of these numbers.\n\nExamples\n\nInput\n\n5\n\nOutput\n\n1 1 2 3 5 \n\n5\n\nInput\n\n100\n\nOutput\n\n1 1 2 3 5 8 13 21 34 55 89 \n\n11", "solution": "n = int(input())\na, b = 1, 1\nres = []\nwhile a <= n:\n    res.append(a)\n    a, b = b, a + b\nprint(*res)\nprint(len(res))"}, {"title": "P.3.3C. The Diamond", "statement": "P.3.3C. The Diamond\n\ntime limit per test 0.25 seconds\n\nmemory limit per test 4 megabytes\n\nYou are given an integer n.\n\nPrint a diamond shape made of **\"*\" characters.\n\nThe widest part of the diamond must contain exactly n stars.\n\nInput\n\nA single integer n (1≤n≤100)\n\nOutput\n\nPrint the diamond pattern.\n\nExamples\n\nInput\n\n5\n\nOutput**\n\n  *\n\n *\n\n*\n\n *\n\n  *\n\nInput\n\n8\n\nOutput\n\n   \n\n  \n\n **\n\n****\n\n****\n\n **\n\n  \n\n   \n\nNote\n\n- If n is odd, the middle line contains n stars.\n\n- If n is even, the diamond will have two middle lines with the same width.\n\n- Each line should be centered using spaces.", "solution": "n = int(input())\n# жоғарғы бөлігі\nfor i in range(1, n + 1, 2):\n    print(\" \" * ((n - i) // 2) + \"*\" * i)\n# егер n жұп болса, ортасын қайталаймыз\nif n % 2 == 0:\n    print(\"*\" * n)\n# төменгі бөлігі\nstart = n - 2 if n % 2 == 1 else n - 2\nfor i in range(start, 0, -2):\n    print(\" \" * ((n - i) // 2) + \"*\" * i)"}, {"title": "P.4.1A. Switch Cases", "statement": "P.4.1A. Switch Cases\n\ntime limit per test 1 second\n\nmemory limit per test 256 megabytes\n\nYou are given a string s consisting of uppercase and lowercase Latin letters, as well as possibly other characters.\n\nYour task is to transform the string as follows:\n\n- If a character is an uppercase Latin letter, convert it to lowercase.\n\n- If a character is a lowercase Latin letter, convert it to uppercase.\n\n- All other characters remain unchanged.\n\nInput\n\nA single string s (1≤|s.size|≤105\n\nOutput\n\nPrint the resulting string after applying the transformations.\n\nExample\n\nInput\n\nHello, World!\n\nOutput\n\nhELLO, wORLD!", "solution": "s = input()\nprint(s.swapcase())"}, {"title": "P.4.1B. Sort Binary Strings", "statement": "P.4.1B. Sort Binary Strings\n\ntime limit per test 0.25 seconds\n\nmemory limit per test 10 megabytes\n\nYou are given n binary strings.\n\nEach string consists only of characters 0 and 1, and may have different lengths.\n\nYour task is to transform each string by adding leading zeros so that all strings have length exactly 10.\n\nAfter that, sort the transformed strings in non-decreasing lexicographical order.\n\nInput\n\nThe first line contains an integer n (1≤n≤105\n\nEach of the next n lines contains a non-empty binary string (consisting only of 0 and 1).\n\nThe length of each string does not exceed 10.\n\nOutput\n\nPrint n lines — the transformed strings after sorting.\n\nExample\n\nInput\n\n5\n\n00000001\n\n00110\n\n0001\n\n10001\n\n1010\n\nOutput\n\n0000000001\n\n0000000001\n\n0000000110\n\n0000001010\n\n0000010001\n\nNote\n\nTo transform a string, add leading zeros until its length becomes 10.\n\nThe output must contain the transformed (zero-padded) strings.", "solution": "n = int(input())\narr = []\nfor _ in range(n):\n    s = input()\n    arr.append(s.zfill(10))  # 10 таңбаға дейін 0 қосу\narr.sort()\nfor x in arr:\n    print(x)"}, {"title": "P.4.1C. Find All Primes", "statement": "P.4.1C. Find All Primes\n\ntime limit per test 0.25 seconds\n\nmemory limit per test 50 megabytes\n\nExtract all prime numbers from an array of length n in ascending order, and if none are found, then print -1.\n\nInput\n\nThe first line contains the array length n (1≤n≤105), and the next line contains the values ​​themselves (ai≤106).\n\nOutput\n\nPrint all prime numbers and list them in ascending order. If none are found, print -1.\n\nExamples\n\nInput\n\n5\n\n5 4 3 2 1\n\nOutput\n\n3\n\n2 3 5\n\nInput\n\n5\n\n1 2 1 2 1\n\nOutput\n\n2\n\n2 2", "solution": "n = int(input())\narr = list(map(int, input().split()))\ndef is_prime(x):\n    if x < 2:\n        return False\n    for i in range(2, int(x**0.5) + 1):\n        if x % i == 0:\n            return False\n    return True\nprimes = [x for x in arr if is_prime(x)]\nprimes.sort()\nif primes:\n    print(len(primes))\n    print(*primes)\nelse:\n    print(-1)"}, {"title": "P.4.2A. Split by Zeros", "statement": "P.4.2A. Split by Zeros\n\ntime limit per test 1 second\n\nmemory limit per test 256 megabytes\n\nYou are given a string s consisting of digits from '0' to '9'.\n\nYour task is to remove all leading and trailing zeros from the string.\n\nThen, split the remaining string by the digit '0' and output all resulting non-empty substrings.\n\nInput\n\nA single string s (1≤|s.size|≤105), where is consisting only of digits.\n\nOutput\n\nPrint all non-empty substrings obtained after splitting the trimmed string by '0'.\n\nSubstrings must be printed in the same order as they appear in the string, separated by a space.\n\nExample\n\nInput\n\n00012304005600007890\n\nOutput\n\n123 4 56 789", "solution": "s = input()\ns = s.strip('0')  # басы мен соңындағы 0-дерді алып тастау\nparts = s.split('0')\nfor p in parts:\n    if p:\n        print(p, end=\" \")"}, {"title": "P.4.2B. Odd and Even Collector", "statement": "P.4.2B. Odd and Even Collector\n\ntime limit per test 1 second\n\nmemory limit per test 100 megabytes\n\nYou are given an integer n. Then follow n lines, each containing a sequence of integers.\n\nYour task is to collect all numbers from these lines and divide them into two groups:\n\n- sort all odd numbers in non-decreasing order;\n\n- sort all even numbers in non-increasing order.\n\nFinally, output the results in a specified format.\n\nInput\n\nThe first line contains a single integer (1≤n≤105).\n\nEach of the next n lines contains a sequence of integers.\n\nEach line may contain a variable number of integers (at least 1).\n\nAll integers are in the range [−109;109].\n\nOutput\n\nPrint four lines:\n\n- \"Total odd numbers: k1\" — where k1 is the number of odd integers.\n\n- All odd numbers sorted in non-decreasing order;\n\n- \"Total even numbers: k2\" — where k2 is the number of even integers;\n\n- All even numbers sorted in non-increasing order.\n\nExample\n\nInput\n\n5\n\n4 1 3 9 22\n\n77 34\n\n1000\n\n932 88 551 891 93\n\n100 0\n\nOutput\n\nTotal odd numbers: 7\n\n1 3 9 77 93 551 891\n\nTotal even numbers: 8\n\n1000 932 100 88 34 22 4 0", "solution": "n = int(input())\nodd = []\neven = []\nfor _ in range(n):\n    nums = map(int, input().split())\n    for x in nums:\n        if x % 2 == 0:\n            even.append(x)\n        else:\n            odd.append(x)\nodd.sort()                # өсу ретімен\neven.sort(reverse=True)   # кему ретімен\nprint(f\"Total odd numbers: {len(odd)}\")\nprint(*odd)\nprint(f\"Total even numbers: {len(even)}\")\nprint(*even)"}, {"title": "P.4.2C. Range Sum Queries", "statement": "P.4.2C. Range Sum Queries\n\ntime limit per test 1 second\n\nmemory limit per test 100 megabytes\n\nYou are given an array of integers. Your task is to efficiently answer multiple queries about the sum of elements in subarrays.\n\nInput\n\nThe first line contains a single integer n — the number of elements in the array.\n\nThe second line contains n integers a1,a2,...,an.\n\nThe third line contains a single integer m — the number of queries.\n\nEach of the next m lines contains two integers l and r (1≤l≤r≤n), representing a query asking for the sum of elements from index l to r, inclusive.\n\nOutput\n\nFor each query, output a single integer — the sum of elements.\n\nPrint each result on a new line.\n\nExamples\n\nInput\n\n5\n\n1 5 3 4 1\n\n3\n\n1 3\n\n3 4\n\n1 5\n\nOutput\n\n9\n\n7\n\n14\n\nInput\n\n2\n\n10 123\n\n2\n\n1 1\n\n1 2\n\nOutput\n\n10\n\n133", "solution": "n = int(input())\na = list(map(int, input().split()))\n# prefix sum\npref = [0] * (n + 1)\nfor i in range(n):\n    pref[i + 1] = pref[i] + a[i]\nm = int(input())\nfor _ in range(m):\n    l, r = map(int, input().split())\n    print(pref[r] - pref[l - 1])"}, {"title": "P.4.3A. Change Rules", "statement": "P.4.3A. Change Rules\n\ntime limit per test 1 second\n\nmemory limit per test 256 megabytes\n\nYou are given a string s consisting of words separated by spaces.\n\nYour task is to transform the string so that each word starts with an uppercase letter and the remaining letters are lowercase, and the order of words is reversed.\n\nInput\n\nA single line containing a string s (1≤|s.size|≤105).\n\nOutput\n\nPrint the resulting string.\n\nExample\n\nInput\n\nSalem alem! ALGA KAZAKHStan!\n\nOutput\n\nKazakhstan! Alga Alem! Salem", "solution": "s = input().split()\ns = s[::-1]  # кері айналдыру\nres = [w.capitalize() for w in s]\nprint(\" \".join(res))"}, {"title": "P.4.3B. Electronic Timer", "statement": "P.4.3B. Electronic Timer\n\ntime limit per test 0.25 seconds\n\nmemory limit per test 4 megabytes\n\nYou are given the current time in the format HH:MM:SS.\n\nYour task is to add n seconds to it and output the resulting time.\n\nInput\n\nThe first line contains time in the format HH:MM:SS (00≤HH≤23,00≤MM,SS≤59).\n\nThe second line contains an integer n (0≤n≤109).\n\nOutput\n\nPrint the time after adding n seconds, in the same format HH:MM:SS (24-hour format).\n\nExamples\n\nInput\n\n12:10:00\n\n10\n\nOutput\n\n12:10:10\n\nInput\n\n13:11:26\n\n122\n\nOutput\n\n13:13:28\n\nh, m, s = map(int, input().split(\":\"))", "solution": "n = int(input())\ntotal = h * 3600 + m * 60 + s + n\ntotal %= 24 * 3600  # 24 сағаттан асса айналдырамыз\nh = total // 3600\nm = (total % 3600) // 60\ns = total % 60\nprint(f\"{h:02d}:{m:02d}:{s:02d}\")"}, {"title": "P.4.3C. Prime Factorization", "statement": "P.4.3C. Prime Factorization\n\ntime limit per test 1 second\n\nmemory limit per test 256 megabytes\n\nYou are given an array of integers.\n\nYour task is to output the prime factorization of each number.\n\nInput\n\nThe first line contains a single integer n (1≤n≤106) — the number of elements.\n\nThe second line contains n integers a1,a2,a3,...,an (2≤ai≤108).\n\nOutput\n\nFor each number, print its prime factors in non-decreasing order.\n\nPrint each factorization on a separate line as a space-separated list of integers.\n\nExample\n\nInput\n\n5\n\n12 7 25 8 11119\n\nOutput\n\n2 2 3\n\n7\n\n5 5\n\n2 2 2\n\n11119\n\nNote\n\nIn the example, the first number 12 can be factorized as 2 × 2 × 3 = 12.", "solution": "n = int(input())\narr = list(map(int, input().split()))\nfor x in arr:\n    i = 2\n    factors = []\n    while i * i <= x:\n        while x % i == 0:\n            factors.append(i)\n            x //= i\n        i += 1\n    if x > 1:\n        factors.append(x)\n    print(*factors)"}, {"title": "P.5.1A. Unique from Each Other", "statement": "P.5.1A. Unique from Each Other\n\ntime limit per test 1 second\n\nmemory limit per test 256 megabytes\n\nYou are given two strings.\n\nYour task is to find all characters that appear in exactly one of the strings.\n\nIn other words, characters that are present in one string but absent in the other.\n\nEach character should appear only once in the result.\n\nOutput the resulting characters in sorted (lexicographical) order.\n\nInput\n\nThe input consists of two lines:\n\nThe first line contains a string s.\n\nThe second line contains a string t.\n\nBoth strings consist of printable ASCII characters and have lengths from 1 to 105.\n\nOutput\n\nPrint a single string containing all characters that appear in only one of the two strings, sorted in ascending (lexicographical) order. Otherwise, print -1.\n\nExamples\n\nInput\n\nabcde\n\n123\n\nOutput\n\n123abcde\n\nInput\n\naabb120\n\nc0d01a\n\nOutput\n\n2bcd", "solution": "s = input()\nt = input()\nres = sorted(set(s) ^ set(t))  # symmetric difference\nprint(\"\".join(res) if res else -1)"}, {"title": "P.5.1B. Common Characters", "statement": "P.5.1B. Common Characters\n\ntime limit per test 1 second\n\nmemory limit per test 256 megabytes\n\nYou are given two strings a and b.\n\nFor each lowercase English letter, determine how many times it appears in both strings.\n\nFor every letter that appears in both strings at least once, output the letter along with the minimum number of occurrences in the two strings.\n\nIf there are no such letters, output -1.\n\nInput\n\nThe first line contains a string a.\n\nThe second line contains a string b.\n\n(1≤a,b≤105)\n\nOutput\n\nFor every character that appears in both strings, output a line in the format:\n\ncharacter: count\n\nThe count is the minimum frequency of that character in both strings.\n\nOutput characters in sorted order.\n\nExamples\n\nInput\n\naaab\n\naba\n\nOutput\n\na: 2\n\nb: 1\n\nInput\n\naaaa\n\na\n\nOutput\n\na: 1\n\nInput\n\naaaa\n\nbbb\n\nOutput\n\n-1", "solution": "from collections import Counter\na = input()\nb = input()\nca = Counter(a)\ncb = Counter(b)\ncommon = sorted(set(a) & set(b))\nif not common:\n    print(-1)\nelse:\n    for ch in common:\n        print(f\"{ch}: {min(ca[ch], cb[ch])}\")"}, {"title": "P.5.1C. Prime Factorization Counter", "statement": "P.5.1C. Prime Factorization Counter\n\ntime limit per test 1 second\n\nmemory limit per test 256 megabytes\n\nYou are given an array of integers.\n\nFor each number, output its prime factorization in the form of a dictionary, where:\n\n- The key is a prime factor,\n\n- The value is its exponent (how many times it appears in the factorization).\n\nThe factors must be processed in increasing order.\n\nInput\n\nThe first line contains a single integer n (1≤n≤106) — the number of elements.\n\nThe second line contains n integers a1,a2,a3,...,an (2≤ai≤108).\n\nOutput\n\nFor each number x, print: x=>p1:c1,p2:c2,...\n\nwhere: pi - are the prime factors of x in increasing order, ci are their respective counts.\n\nEach result must be printed on a separate line.\n\nExample\n\nInput\n\n5\n\n12 7 25 8 11119\n\nOutput\n\n12 => {2: 2, 3: 1}\n\n7 => {7: 1}\n\n25 => {5: 2}\n\n8 => {2: 3}\n\n11119 => {11119: 1}\n\nNote\n\nIn the example, the first number 12 can be factorized as 2 × 2 × 3 = 12, therefore {2: 2, 3: 1}", "solution": "n = int(input())\narr = list(map(int, input().split()))\nfor x in arr:\n    num = x\n    i = 2\n    d = {}\n    while i * i <= num:\n        while num % i == 0:\n            d[i] = d.get(i, 0) + 1\n            num //= i\n        i += 1\n    if num > 1:\n        d[num] = d.get(num, 0) + 1\n    # шығару\n    print(f\"{x} => {d}\")"}, {"title": "P.5.2A. Common Characters", "statement": "P.5.2A. Common Characters\n\ntime limit per test 1 second\n\nmemory limit per test 256 megabytes\n\nYou are given two strings consisting of any symbols.\n\nFind all characters that appear in both strings.\n\nIf such characters exist, print them in descending order without duplicates. Otherwise, print -1.\n\nInput\n\nThe input consists of two lines:\n\nThe first line contains a string s.\n\nThe second line contains a string t.\n\nBoth strings consist of printable ASCII characters and have lengths from 1 to 105.\n\nOutput\n\nCommon characters in descending order, or -1 if none exist.\n\nExample\n\nInput\n\naabbc\n\nccbbbbdeef\n\nOutput\n\ncb", "solution": "s = input()\nt = input()\nres = sorted(set(s) & set(t), reverse=True)\nprint(\"\".join(res) if res else -1)"}, {"title": "P.5.2B. Count Common Elements", "statement": "P.5.2B. Count Common Elements\n\ntime limit per test 1 second\n\nmemory limit per test 256 megabytes\n\nYou are given two integer arrays a and b.\n\nFor each number that appears in both arrays, determine how many times it occurs in each array.\n\nFor every such number, output in descending order by keys with the minimum of these two counts.\n\nIf there are no common elements, output -1.\n\nInput\n\n- The first line contains an integer n - the size of array a;\n\n- The second line contains n integers (a1,a2,...,an);\n\n- The third line contains an integer m - the size of array b.\n\n- The fourth line contains m integers (b1,b2,...,bm)\n\n(1≤n,m≤105), (−109≤ai,bi≤109).\n\nOutput\n\nFor each common number x, print: x => freq, where freq is the minimum frequency of x in both arrays.\n\nIf there are no common elements, print -1.\n\nExamples\n\nInput\n\n5\n\n1 2 3 1 3\n\n6\n\n1 4 3 2 3 3\n\nOutput\n\n3 => 2\n\n2 => 1\n\n1 => 1\n\nInput\n\n5\n\n10 10 10 10 10\n\n1\n\n10\n\nOutput\n\n10 => 1\n\nInput\n\n4\n\n1 2 3 4\n\n3\n\n5 6 7\n\nOutput\n\n-1", "solution": "from collections import Counter\nn = int(input())\na = list(map(int, input().split()))\nm = int(input())\nb = list(map(int, input().split()))\nca = Counter(a)\ncb = Counter(b)\ncommon = sorted(set(a) & set(b), reverse=True)\nif not common:\n    print(-1)\nelse:\n    for x in common:\n        print(f\"{x} => {min(ca[x], cb[x])}\")"}, {"title": "P.5.2C. Most Frequent Prime Distance", "statement": "P.5.2C. Most Frequent Prime Distance\n\ntime limit per test 1 second\n\nmemory limit per test 256 megabytes\n\nYou are given an array of integers.\n\nFind all positions of prime numbers in the array.\n\nConsider the distances between consecutive such positions.\n\n- Count how many times each distance appears.\n\n- Output the smallest distance that occurs most frequently.\n\n- If there are fewer than two prime numbers, output -1.\n\nInput\n\n- The first line contains an integer n - the size of array a;\n\n- The second line contains n integers (a1,a2,...,an);\n\n(1≤n≤105), (0≤ai≤109).\n\nOutput\n\nPrint a single integer - the required distance, or -1 if it does not exist.\n\nExamples\n\nInput\n\n11\n\n1 2 3 4 5 6 7 8 9 10 11\n\nOutput\n\n2\n\nInput\n\n5\n\n7 4 6 1 3\n\nOutput\n\n4\n\nInput\n\n7\n\n2 4 6 8 10 12 14\n\nOutput\n\n-1\n\nNote\n\nIn example 1: Prime numbers are at positions/indexes: 1, 2, 4, 6, 10 (0-based).\n\nDistances: 1, 2, 2, 4.\n\nThe most frequent distance is 2.", "solution": "from collections import Counter\nn = int(input())\na = list(map(int, input().split()))\ndef is_prime(x):\n    if x < 2:\n        return False\n    for i in range(2, int(x**0.5) + 1):\n        if x % i == 0:\n            return False\n    return True\n# жай сандардың индекстері\npos = [i for i, x in enumerate(a) if is_prime(x)]\nif len(pos) < 2:\n    print(-1)\nelse:\n    # арақашықтықтар\n    dist = [pos[i] - pos[i-1] for i in range(1, len(pos))]\n    cnt = Counter(dist)\n    mx = max(cnt.values())\n    # ең жиі кездесетіндердің ішінен ең кішісін алу\n    ans = min(d for d in cnt if cnt[d] == mx)\n    print(ans)"}, {"title": "P.5.3A. Difference Elements", "statement": "P.5.3A. Difference Elements\n\ntime limit per test 1 second\n\nmemory limit per test 256 megabytes\n\nYou are given two sequences of elements.\n\nYour task is to find all elements that appear in exactly one of the sequences.\n\nIn other words, find elements that are present in one sequence but absent in the other.\n\nEach element must appear only once in the output.\n\nInput\n\nThe input consists of two lines:\n\n- The first line contains a sequence of elements a.\n\n- The second line contains a sequence of elements b\n\nOutput\n\nPrint all elements that appear in exactly one of the sequences, with sorted order and separated by \", \".\n\nIf no such elements exist, print: -1\n\nExamples\n\nInput\n\n4 3 1 9 5 7\n\n1 2 3 4\n\nOutput\n\n2, 5, 7, 9\n\nInput\n\n1 2 3\n\n3 1 2\n\nOutput\n\n-1\n\nInput\n\n190 34 88 3\n\n555 8 2\n\nOutput\n\n2, 3, 8, 34, 88, 190, 555", "solution": "a = set(map(int, input().split()))\nb = set(map(int, input().split()))\nres = sorted(a ^ b)  # тек біреуінде ғана бар элементтер\nif res:\n    print(\", \".join(map(str, res)))\nelse:\n    print(-1)"}, {"title": "P.5.3B. Letter Position", "statement": "P.5.3B. Letter Position\n\ntime limit per test 1 second\n\nmemory limit per test 256 megabytes\n\nYou are given a string s.\n\nYour task is to find all English letters that appear in the string and output the positions where they occur.\n\n*Uppercase and lowercase letters are considered the same.*\n\nInput\n\nThe input consists of a single line containing a string s (1≤s.size≤105).\n\nThe string may contain arbitrary printable characters.\n\nOutput\n\nFor each letter that appears in the string, print a line in the following format: c: [i1,i2,...,ik]\n\nWhere c is a lowercase English letter, and i1,i2,...,ik are the 0-based positions of this letter in the string.\n\nPrint the letters in alphabetical order.\n\nIf no English letters appear in the string, print: -1\n\nExamples\n\nInput\n\nKazakhstan-2030! Astana! URA!\n\nOutput\n\na: [1, 3, 8, 17, 20, 22, 27]\n\nh: [5]\n\nk: [0, 4]\n\nn: [9, 21]\n\nr: [26]\n\ns: [6, 18]\n\nt: [7, 19]\n\nu: [25]\n\nz: [2]\n\nInput\n\n3 + 5 = 10? 20? 30?!\n\nOutput\n\n-1", "solution": "s = input()\npos = {}\nfor i, ch in enumerate(s):\n    if ch.isalpha():  # тек әріптер\n        ch = ch.lower()\n        if 'a' <= ch <= 'z':  # тек ағылшын әріптері\n            pos.setdefault(ch, []).append(i)\nif not pos:\n    print(-1)\nelse:\n    for ch in sorted(pos):\n        print(f\"{ch}: {pos[ch]}\")"}, {"title": "P.5.3C. Two Sum", "statement": "P.5.3C. Two Sum\n\ntime limit per test 1 second\n\nmemory limit per test 256 megabytes\n\nYou are given an array a and an integer t (target sum).\n\nYour task is to determine whether there exist two elements in the array whose sum is equal to t.\n\n- If such a pair exists, print in the following format: a[i]+a[j]=x+y=t!\n\n- If no such pair exists, print: -1.\n\nYou may assume that each input has exactly one solution.\n\nInput\n\nThe first line contains the elements of the array a (−109≤ai,t≤109,2≤len(a)≤106).\n\nThe second line contains a single integer t - the target sum.\n\nOutput\n\nPrint the result in the following format: a[i]+a[j]=x+y=t!\n\nWhere i<j are the indices, and x=a[i],y=a[j].\n\nExamples\n\nInput\n\n2 3 5 1 9 7 10\n\n9\n\nOutput\n\na[0]+a[5]=2+7=9!\n\nInput\n\n1 1 1 1 1 1\n\n3\n\nOutput\n\n-1", "solution": "a = list(map(int, input().split()))\nt = int(input())\nseen = {}\nfor i, x in enumerate(a):\n    need = t - x\n    if need in seen:\n        j = seen[need]\n        print(f\"a[{j}]+a[{i}]={need}+{x}={t}!\")\n        break\n    seen[x] = i\nelse:\n    print(-1)"}, {"title": "P.6.1A. Form a Team", "statement": "P.6.1A. Form a Team\n\ntime limit per test 1 second\n\nmemory limit per test 100 megabytes\n\nThere are n students in a class.\n\nYou want to choose exactly k students to form a team.\n\nTwo teams are considered different if they contain different students.\n\nInput\n\nThe input contains two integers n and k, where (0≤k≤n≤105).\n\nOutput\n\nPrint the number of ways to choose the team.\n\nIf the answer is large, output it modulo 109+7.\n\nExamples\n\nInput\n\n5 2\n\nOutput\n\n10\n\nInput\n\n5 5\n\nOutput\n\n1", "solution": "MOD = 10**9 + 7\nn, k = map(int, input().split())\n# C(n, k) есептеу\nres = 1\nfor i in range(1, k + 1):\n    res = res * (n - i + 1) // i\nprint(res % MOD)"}, {"title": "P.6.1B. Anticlockwise Rotation", "statement": "P.6.1B. Anticlockwise Rotation\n\ntime limit per test 1 second\n\nmemory limit per test 100 megabytes\n\nYou are given a rectangular grid of size n × m.\n\nYour task is to rotate the grid 90 degrees counterclockwise (anticlockwise) and output the resulting grid.\n\nInput\n\nFirst line contains two integers n and m (1≤n,m≤1000).\n\nNext n lines contain m integers each (−109≤ai≤109).\n\nOutput\n\nPrint the grid after rotating it 90 degrees counterclockwise.\n\nExamples\n\nInput\n\n3 3\n\n1 2 3\n\n4 5 6\n\n7 8 9\n\nOutput\n\n3 6 9\n\n2 5 8\n\n1 4 7\n\nInput\n\n2 3\n\n-3 1 9\n\n5 0 -2\n\nOutput\n\n9 -2\n\n1 0\n\n-3 5", "solution": "n, m = map(int, input().split())\na = [list(map(int, input().split())) for _ in range(n)]\n# 90° қарсы бұру\nres = list(zip(*a))[::-1]\nfor row in res:\n    print(*row)"}, {"title": "P.6.1C. Generate String", "statement": "P.6.1C. Generate String\n\ntime limit per test 1 second\n\nmemory limit per test 256 megabytes\n\nYou are given a string s and an integer n.\n\nYour task is to generate all unique strings of length n that can be formed by selecting characters from s without reusing positions, and arranging them in order.\n\nInput\n\nA single line contains a string s and an integer n (1≤n≤s.size≤8).\n\nOutput\n\nFirst, print the number of unique strings.\n\nThen print all unique strings of length n in lexicographical order.\n\nExamples\n\nInput\n\nabc 2\n\nOutput\n\n6\n\nab\n\nac\n\nba\n\nbc\n\nca\n\ncb\n\nInput\n\nbcaa 2\n\nOutput\n\n7\n\naa\n\nab\n\nac\n\nba\n\nbc\n\nca\n\ncb", "solution": "from itertools import permutations\ns, n = input().split()\nn = int(n)\nres = set(''.join(p) for p in permutations(s, n))\nres = sorted(res)\nprint(len(res))\nfor x in res:\n    print(x)"}, {"title": "P.6.2A. Books", "statement": "P.6.2A. Books\n\ntime limit per test 0.25 seconds\n\nmemory limit per test 4 megabytes\n\nThere are n different books.\n\nYou want to place exactly k books on a shelf, from left to right.\n\nEach position on the shelf must contain exactly one book, and no book can be used more than once.\n\nTwo arrangements are considered different if at least one position on the shelf contains a different book.\n\nInput\n\nThe input contains two integers n and k, where (0≤k≤n≤105).\n\nOutput\n\nPrint the number of ways to choose the team.\n\nIf the answer is large, output it modulo 107+9.\n\nExamples\n\nInput\n\n5 2\n\nOutput\n\n20\n\nInput\n\n5 5\n\nOutput\n\n120", "solution": "MOD = 10**7 + 9\nn, k = map(int, input().split())\nres = 1\nfor i in range(k):\n    res = res * (n - i) % MOD\nprint(res)"}, {"title": "P.6.2B. Anti Diagonal Rotation", "statement": "P.6.2B. Anti Diagonal Rotation\n\ntime limit per test 1 second\n\nmemory limit per test 100 megabytes\n\nYou are given a rectangular grid of size n × m.\n\nYour task is to rotate the grid anti diagonal and output the resulting grid.\n\nInput\n\nFirst line contains two integers n and m (1≤n,m≤1000).\n\nNext n lines contain m integers each (−109≤ai≤109).\n\nOutput\n\nPrint the grid after anti-diagonal rotating it.\n\nExamples\n\nInput\n\n3 3\n\n1 2 3\n\n4 5 6\n\n7 8 9\n\nOutput\n\n9 6 3\n\n8 5 2\n\n7 4 1\n\nInput\n\n2 3\n\n-3 1 9\n\n5 0 -2\n\nOutput\n\n-2 9\n\n0 1\n\n5 -3", "solution": "n, m = map(int, input().split())\na = [list(map(int, input().split())) for _ in range(n)]\n# жолдарды да, бағандарды да кері айналдырамыз\nfor row in a[::-1]:\n    print(*row[::-1])"}, {"title": "P.6.2C. Fraction Sum", "statement": "P.6.2C. Fraction Sum\n\ntime limit per test 1 second\n\nmemory limit per test 256 megabytes\n\nYou are given three positive integers x,y,z.\n\nYour task is to compute the fraction sum:\n\n1x+1y+1z=(p+q+r)b=ab\n\nwhere:\n\n- b is the least common multiple of x,y,z;\n\n- p is b/x;\n\n- q is b/y;\n\n- r is b/z;\n\n- a is the corresponding numerator (p+q+r).\n\nInput\n\nThree integers x,y,z (1≤x,y,z≤105)\n\nOutput\n\nPrint the result in the exact format shown above.\n\nExamples\n\nInput\n\n2 3 4\n\nOutput\n\n1/2+1/3+1/4=(6+4+3)/12=13/12;\n\nInput\n\n15 5 9\n\nOutput\n\n1/15+1/5+1/9=(3+9+5)/45=17/45;", "solution": "import math\nx, y, z = map(int, input().split())\n# ЕКОЕ (LCM)\nlcm = x * y // math.gcd(x, y)\nlcm = lcm * z // math.gcd(lcm, z)\np = lcm // x\nq = lcm // y\nr = lcm // z\na = p + q + r\nprint(f\"1/{x}+1/{y}+1/{z}=({p}+{q}+{r})/{lcm}={a}/{lcm};\")"}, {"title": "P.6.3A. Binary Blocks", "statement": "P.6.3A. Binary Blocks\n\ntime limit per test 0.25 seconds\n\nmemory limit per test 4 megabytes\n\nYou are given an integer n.\n\nFind the maximum number of consecutive 1s in binary representation.\n\nInput\n\nA single integer n (0≤n≤1018).\n\nOutput\n\nPrint in the following format:\n\nbinary_representation=>max_consecutive_ones!\n\nExamples\n\nInput\n\n13\n\nOutput\n\n1101=>2!\n\nInput\n\n4\n\nOutput\n\n100=>1!", "solution": "n = int(input())\nb = bin(n)[2:]  # екілік түрі\nmax_ones = max(map(len, b.split('0')))  # 1-лер топтарының ең үлкені\nprint(f\"{b}=>{max_ones}!\")"}, {"title": "P.6.3B. Base Converter", "statement": "P.6.3B. Base Converter\n\ntime limit per test 0.25 seconds\n\nmemory limit per test 4 megabytes\n\nYou are given two integers n and k.\n\nConvert the number n into its base-k representation using digits and uppercase Latin letters.\n\nInput\n\nTwo integers n,k (0≤n,k≤1018).\n\nOutput\n\nPrint the representation of n in base k.\n\nIf the conversion is not possible, print -1.\n\nExamples\n\nInput\n\n13 2\n\nOutput\n\n1101\n\nInput\n\n31 16\n\nOutput\n\n1F", "solution": "n, k = map(int, input().split())\nif k < 2:\n    print(-1)\nelse:\n    if n == 0:\n        print(0)\n    else:\n        digits = \"0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ\"\n        res = \"\"\n        while n > 0:\n            res = digits[n % k] + res\n            n //= k\n        print(res)"}, {"title": "P.6.3C. Generate String", "statement": "P.6.3C. Generate String\n\ntime limit per test 1 second\n\nmemory limit per test 256 megabytes\n\nYou are given a string s and an integer n.\n\nConsider all distinct characters that appear in s.\n\nUsing these characters, generate all possible strings of length n, where each character can be used multiple times.\n\nAll generated strings must be printed in lexicographical order.\n\nInput\n\nA single line contains a string s and an integer n (1≤n≤s.size≤8).\n\nOutput\n\nFirst, print the number of generated strings.\n\nThen print all strings in lexicographical order.\n\nExamples\n\nInput\n\n01 4\n\nOutput\n\n16\n\n0000\n\n0001\n\n0010\n\n0011\n\n0100\n\n0101\n\n0110\n\n0111\n\n1000\n\n1001\n\n1010\n\n1011\n\n1100\n\n1101\n\n1110\n\n1111\n\nInput\n\nbcaa 2\n\nOutput\n\n9\n\naa\n\nab\n\nac\n\nba\n\nbb\n\nbc\n\nca\n\ncb\n\ncc", "solution": "from itertools import product\ns, n = input().split()\nn = int(n)\nchars = sorted(set(s))  # бірегей символдар\nres = [''.join(p) for p in product(chars, repeat=n)]\nprint(len(res))\nfor x in res:\n    print(x)"}];
+
+// ==================== STATE ====================
+let selectedProblems = [];
+let activeIdx = null;
+let submissions = [];
+let solvedSet = new Set();
+
+// ==================== INIT ====================
+function init() {
+  loadNewProblems();
+}
+
+function loadNewProblems() {
+  // Pick 3 random problems
+  const shuffled = [...PROBLEMS_DATA].sort(() => Math.random() - 0.5);
+  selectedProblems = shuffled.slice(0, 3);
+  activeIdx = null;
+  solvedSet = new Set();
+  
+  document.getElementById('mainContent').style.display = 'none';
+  document.getElementById('codeEditor').value = '';
+  
+  renderProblems();
+  updateNav();
+}
+
+function renderProblems() {
+  const grid = document.getElementById('problemsGrid');
+  grid.innerHTML = selectedProblems.map((p, i) => {
+    const solved = solvedSet.has(i);
+    const isActive = activeIdx === i;
+    const labels = ['Problem A', 'Problem B', 'Problem C'];
+    const colors = ['var(--accent)', 'var(--purple)', 'var(--green)'];
+    return `<div class="problem-card ${isActive ? 'active' : ''} ${solved ? 'solved' : ''}" 
+               onclick="selectProblem(${i})" 
+               style="animation-delay:${i*0.07}s">
+      <div class="card-num" style="color:${colors[i]};background:rgba(79,156,249,0.08);border-color:rgba(79,156,249,0.15)">${labels[i]}</div>
+      <div class="card-title">${escHtml(p.title)}</div>
+      <div class="card-meta">
+        <span class="meta-tag">⏱ 0.25s</span>
+        <span class="meta-tag">💾 100MB</span>
+        <span class="meta-tag">🐍 Python</span>
+      </div>
+      <div class="card-status ${solved ? 'status-solved' : 'status-pending'}">
+        ${solved ? '✓' : '○'}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function selectProblem(idx) {
+  activeIdx = idx;
+  renderProblems();
+  
+  const p = selectedProblems[idx];
+  document.getElementById('mainContent').style.display = 'block';
+  document.getElementById('activeProblemTitle').textContent = p.title;
+  document.getElementById('problemIdx').textContent = `${idx + 1} of 3`;
+  
+  renderStatement(p.statement);
+  
+  // Clear editor for new problem if not the same
+  // Keep code if switching back
+  document.getElementById('mainContent').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function renderStatement(stmt) {
+  const body = document.getElementById('statementBody');
+  const lines = stmt.split('\n');
+  
+  let html = '';
+  let i = 0;
+  
+  // Title
+  if (lines[0]) {
+    html += `<h2>${escHtml(lines[0])}</h2>`;
+    i = 1;
+  }
+  
+  // Parse sections
+  const sectionLabels = ['Input', 'Output', 'Example', 'Examples', 'Note'];
+  const allText = lines.slice(i).join('\n');
+  
+  // Simple structured render
+  let current = '';
+  let currentLabel = '';
+  const sections = [];
+  
+  for (let j = i; j < lines.length; j++) {
+    const line = lines[j].trim();
+    if (!line) continue;
+    
+    if (sectionLabels.some(s => line === s || line === s + 's')) {
+      if (current) sections.push({ label: currentLabel, text: current.trim() });
+      currentLabel = line;
+      current = '';
+    } else {
+      current += (current ? '\n' : '') + line;
+    }
+  }
+  if (current) sections.push({ label: currentLabel, text: current.trim() });
+  
+  for (const sec of sections) {
+    if (!sec.label) {
+      // intro text
+      html += `<div class="stmt-content" style="margin-bottom:0.5rem">${escHtml(sec.text).replace(/\n/g, '<br>')}</div>`;
+    } else if (sec.label === 'Example' || sec.label === 'Examples') {
+      html += `<div class="stmt-section"><div class="stmt-label">${escHtml(sec.label)}</div>`;
+      // Split into input/output pairs
+      const pairs = sec.text.split('\n');
+      html += `<div class="stmt-example"><pre>${escHtml(sec.text)}</pre></div></div>`;
+    } else {
+      html += `<div class="stmt-section">
+        <div class="stmt-label">${escHtml(sec.label)}</div>
+        <div class="stmt-content">${escHtml(sec.text).replace(/\n/g, '<br>')}</div>
+      </div>`;
+    }
+  }
+  
+  body.innerHTML = html;
+}
+
+// ==================== SUBMIT ====================
+function submitSolution() {
+  if (activeIdx === null) return;
+  
+  const code = document.getElementById('codeEditor').value.trim();
+  if (!code) {
+    showToast(0, selectedProblems[activeIdx].title, 'No code submitted');
+    return;
+  }
+  
+  const btn = document.getElementById('submitBtn');
+  btn.disabled = true;
+  btn.textContent = '⟳ Judging...';
+  btn.classList.add('submitting');
+  
+  setTimeout(() => {
+    const problem = selectedProblems[activeIdx];
+    const score = calculateScore(code, problem.solution);
+    
+    // Record submission
+    const sub = {
+      id: submissions.length + 1,
+      problem: problem.title,
+      code: code,
+      score: score,
+      time: new Date().toLocaleTimeString(),
+      problemIdx: activeIdx
+    };
+    submissions.unshift(sub);
+    
+    if (score >= 80) solvedSet.add(activeIdx);
+    
+    // Update UI
+    renderProblems();
+    renderSubmissions();
+    updateStats();
+    updateNav();
+    showToast(score, problem.title, getVerdict(score));
+    
+    btn.disabled = false;
+    btn.textContent = '▶ Submit';
+    btn.classList.remove('submitting');
+  }, 900);
+}
+
+function calculateScore(userCode, solutionCode) {
+  const normalize = s => s
+    .replace(/\s+/g, ' ')
+    .replace(/#.*$/gm, '')
+    .trim()
+    .toLowerCase();
+  
+  const u = normalize(userCode);
+  const s = normalize(solutionCode);
+  
+  if (u === s) return 100;
+  
+  // Token similarity
+  const uTokens = u.split(/\s+/).filter(Boolean);
+  const sTokens = s.split(/\s+/).filter(Boolean);
+  
+  if (uTokens.length === 0) return 0;
+  
+  // Count matching tokens
+  const sCopy = [...sTokens];
+  let matches = 0;
+  for (const tok of uTokens) {
+    const idx = sCopy.indexOf(tok);
+    if (idx !== -1) { matches++; sCopy.splice(idx, 1); }
+  }
+  
+  const precision = matches / uTokens.length;
+  const recall = matches / Math.max(sTokens.length, 1);
+  const f1 = 2 * precision * recall / Math.max(precision + recall, 0.001);
+  
+  // Also check character-level similarity for small codes
+  const charSim = lcs(u, s) * 2 / (u.length + s.length);
+  
+  const combined = Math.max(f1, charSim);
+  return Math.min(100, Math.round(combined * 100));
+}
+
+function lcs(a, b) {
+  const m = Math.min(a.length, 40), n = Math.min(b.length, 40);
+  const dp = Array(m+1).fill(0).map(() => Array(n+1).fill(0));
+  for (let i = 1; i <= m; i++)
+    for (let j = 1; j <= n; j++)
+      dp[i][j] = a[i-1] === b[j-1] ? dp[i-1][j-1]+1 : Math.max(dp[i-1][j], dp[i][j-1]);
+  return dp[m][n];
+}
+
+function getVerdict(score) {
+  if (score === 100) return 'Accepted — Perfect match!';
+  if (score >= 80) return 'Accepted — Great solution!';
+  if (score >= 50) return 'Partial — Keep refining';
+  if (score >= 20) return 'Wrong Answer — Needs work';
+  return 'Wrong Answer — Try again';
+}
+
+// ==================== RENDER SUBMISSIONS ====================
+function renderSubmissions() {
+  const tbody = document.getElementById('submissionsBody');
+  const countEl = document.getElementById('subCount');
+  countEl.textContent = `${submissions.length} submission${submissions.length !== 1 ? 's' : ''}`;
+  
+  if (submissions.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="6"><div class="empty-state">
+      <div class="empty-icon">📭</div>
+      <div class="empty-text">No submissions yet.</div>
+    </div></td></tr>`;
+    return;
+  }
+  
+  tbody.innerHTML = submissions.map((s, i) => {
+    const cls = s.score >= 80 ? 'high' : s.score >= 50 ? 'mid' : 'low';
+    const fillColor = s.score >= 80 ? 'var(--green)' : s.score >= 50 ? 'var(--yellow)' : 'var(--red)';
+    const verdict = s.score >= 80 ? '✓ Accepted' : s.score >= 50 ? '~ Partial' : '✗ Wrong';
+    const verdictColor = s.score >= 80 ? 'var(--green)' : s.score >= 50 ? 'var(--yellow)' : 'var(--red)';
+    
+    return `<tr>
+      <td><span style="font-family:var(--font-mono);color:var(--text-muted);font-size:0.78rem">#${s.id}</span></td>
+      <td><span style="font-weight:600;color:var(--text-primary);font-size:0.83rem">${escHtml(s.problem)}</span></td>
+      <td>
+        <div class="score-meter">
+          <span class="score-badge score-${cls}">${s.score}</span>
+          <div class="meter-bar"><div class="meter-fill" style="width:${s.score}%;background:${fillColor}"></div></div>
+        </div>
+      </td>
+      <td><span style="font-size:0.78rem;color:${verdictColor};font-family:var(--font-mono)">${verdict}</span></td>
+      <td><span class="code-preview" onclick="showCode('${escHtml(s.problem)}', ${i})">${escHtml(s.code.split('\n')[0])}...</span></td>
+      <td><span class="time-label">${s.time}</span></td>
+    </tr>`;
+  }).join('');
+}
+
+function showCode(title, idx) {
+  const sub = submissions[idx];
+  document.getElementById('modalTitle').textContent = title;
+  const codeEl = document.getElementById('modalCode');
+  codeEl.textContent = sub.code;
+  hljs.highlightElement(codeEl);
+  document.getElementById('codeModal').classList.add('open');
+}
+
+function closeModal(e) {
+  if (e.target === document.getElementById('codeModal'))
+    document.getElementById('codeModal').classList.remove('open');
+}
+
+// ==================== TOASTS ====================
+function showToast(score, title, msg) {
+  const container = document.getElementById('toastContainer');
+  const cls = score >= 80 ? 'high' : score >= 50 ? 'mid' : 'low';
+  const scoreColor = cls;
+  
+  const toast = document.createElement('div');
+  toast.className = `result-toast ${cls}`;
+  toast.innerHTML = `
+    <div class="toast-label">Score</div>
+    <div class="toast-score ${scoreColor}">${score}/100</div>
+    <div class="toast-title">${escHtml(title)}</div>
+    <div class="toast-msg">${escHtml(msg)}</div>
+  `;
+  container.appendChild(toast);
+  
+  setTimeout(() => {
+    toast.style.transition = 'all 0.3s ease';
+    toast.style.opacity = '0';
+    toast.style.transform = 'translateX(30px)';
+    setTimeout(() => toast.remove(), 300);
+  }, 3500);
+}
+
+// ==================== STATS ====================
+function updateStats() {
+  const scores = submissions.map(s => s.score);
+  document.getElementById('statSubmissions').textContent = submissions.length;
+  
+  if (scores.length > 0) {
+    document.getElementById('statBestScore').textContent = Math.max(...scores) + '/100';
+    document.getElementById('statAvgScore').textContent = Math.round(scores.reduce((a,b) => a+b, 0) / scores.length) + '/100';
+  }
+}
+
+function updateNav() {
+  document.getElementById('totalSolved').textContent = `${solvedSet.size} / 3 solved`;
+}
+
+// ==================== EDITOR ====================
+document.getElementById('codeEditor').addEventListener('input', function() {
+  document.getElementById('charCount').textContent = this.value.length + ' chars';
+  updateLineNumbers();
+});
+
+document.getElementById('codeEditor').addEventListener('keydown', function(e) {
+  if (e.key === 'Tab') {
+    e.preventDefault();
+    const s = this.selectionStart, end = this.selectionEnd;
+    this.value = this.value.substring(0, s) + '    ' + this.value.substring(end);
+    this.selectionStart = this.selectionEnd = s + 4;
+    updateLineNumbers();
+  }
+});
+
+function updateLineNumbers() {
+  const editor = document.getElementById('codeEditor');
+  const lines = editor.value.split('\n').length;
+  document.getElementById('lineNumbers').textContent = 
+    Array.from({length: lines}, (_, i) => i + 1).join('\n');
+}
+
+// ==================== UTIL ====================
+function escHtml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+// ==================== START ====================
+init();
+</script>
+</body>
+</html>
